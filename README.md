@@ -1,8 +1,20 @@
+<div align="center">
+
 # Nand Machine
+
+**A computer made of nothing but NAND gates.**
+
+<img src="images/icon.svg" alt="Nand Machine logo" width="96" />
 
 A 16-bit computer simulated from 3,621 NAND gates and 124 flip-flops, shown as a 3D dev board in your browser. It plays Snake, draws fractals, burns fire and runs Conway's Life.
 
-![The board running the fractal program](docs/board.jpg)
+**[Website](https://nandmachine.senvor.dev/)**
+
+<a href="https://nandmachine.senvor.dev/"><img src="images/preview.jpg" alt="The board running the fractal program" width="800" /></a>
+
+</div>
+
+---
 
 ## Run it
 
