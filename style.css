@@ -1,0 +1,54 @@
+/* An OSH-purple board with gold pads on a marigold desk. At night the desk goes dark and the chip lights the room. */
+:root{--ground:#f9b233;--panel:#2b0f3f;--key:#56297d;--edge:#150520;--ink:#fff6e6;--soft:#dcc6ee;--gold:#ffbe3d;--gold2:#a96a00;--red:#ff4757;--red2:#9c1328}
+:root[data-theme=dark]{--ground:#1d0a29;--panel:#371550;--key:#63318f;--edge:#14041f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ground:#1d0a29;--panel:#371550;--key:#63318f;--edge:#14041f}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{position:relative;background:var(--ground);color:var(--ink);font:600 17px/1.3 Dosis,"Arial Rounded MT Bold",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+button{font:inherit;color:var(--ink);background:var(--key);border:0;border-radius:11px;min-height:46px;padding:0 14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px #ffffff30,0 5px var(--edge);transform:translateY(-3px);transition:transform .07s,box-shadow .07s}
+button:active,button[aria-pressed=true]{transform:translateY(1px);box-shadow:inset 0 1px #ffffff30,0 1px var(--edge)}
+button[aria-pressed=true],.go{background:var(--gold);color:#2b0f3f}.go{box-shadow:inset 0 1px #ffffff80,0 5px var(--gold2)}
+.red{background:var(--red);color:#2e0010;box-shadow:inset 0 1px #ffffff70,0 5px var(--red2)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+#flat{position:absolute;left:50%;top:16px;width:min(78vw,46vh);translate:-50% 0;aspect-ratio:1;image-rendering:pixelated;border:10px solid #1a0a24;border-radius:14px;background:#000}
+#over{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#over button{position:absolute;left:0;top:0;min-height:0;padding:0;background:none;box-shadow:none;transition:none;pointer-events:auto;visibility:hidden}
+#over .tag{padding:2px 8px 3px;font-size:15px;line-height:1.2;white-space:nowrap;color:var(--c);background:#17071fe6;border-radius:7px;transform-origin:0 100%}
+#over .tag::after{content:"";position:absolute;inset:-9px -3px}
+#over .tag.hot{background:var(--c);color:#1d0a29}
+
+#ui{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-radius:22px 22px 0 0;padding:12px max(14px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:grid;gap:14px;max-width:760px;margin:auto}
+#say{display:flex;gap:10px;align-items:center;min-height:48px}#say>div{flex:1}
+#s1{display:block;font-size:20px;line-height:1.15;font-weight:700}#s2{display:block;color:var(--soft);font-size:16px;line-height:1.25;font-weight:500}
+.ic{width:46px;padding:0;align-items:center;justify-content:center;flex:none}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:9px}.row>button{flex:1;padding:0 6px;white-space:nowrap}
+[data-in]{display:none}
+#ui[data-mode=play] [data-in~=play],#ui[data-mode=chip] [data-in~=chip],#ui[data-mode=code] [data-in~=code]{display:flex}
+#clock{align-items:center}#clock>button{flex:none;width:76px}
+#clock label{flex:1;display:grid;grid-template-columns:1fr auto;font-size:16px;line-height:1.1}#clock output{color:var(--gold)}#clock input{grid-column:1/-1}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;width:100%;height:34px;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:26px;margin-top:-10px;border-radius:7px;background:linear-gradient(90deg,var(--gold) 45%,var(--gold2) 45% 55%,var(--gold) 55%);box-shadow:0 4px var(--gold2)}
+input[type=range]::-moz-range-thumb{width:38px;height:26px;border:0;border-radius:7px;background:linear-gradient(90deg,var(--gold) 45%,var(--gold2) 45% 55%,var(--gold) 55%);box-shadow:0 4px var(--gold2)}
+#code{flex-direction:column;gap:10px}
+#ed{position:relative;height:min(27vh,340px);background:#13051c;border-radius:12px;overflow:hidden}
+#src{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;resize:none;background:none;color:var(--ink);padding:10px 12px;font:16px/24px ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;tab-size:4}
+#bar{position:absolute;left:0;right:0;top:10px;height:24px;background:#ffbe3d40;box-shadow:inset 4px 0 var(--gold);display:none}
+#err{margin:0;color:#ff9aa5;font-size:16px}#err:empty{display:none}
+#ref{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:16px;font-weight:500;max-height:30vh;overflow:auto}#ref dt{font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--gold)}#ref dd{margin:0;color:var(--soft)}
+#tabs{display:flex;gap:4px;background:var(--edge);border-radius:14px;padding:4px}
+#tabs button{flex:1;min-height:44px;background:none;box-shadow:none;transform:none;border-radius:10px;color:var(--soft);font-size:18px}
+#tabs button[aria-pressed=true]{background:var(--key);color:var(--ink)}
+@media(min-width:900px){
+#ui{left:auto;top:0;margin:0;width:410px;max-width:none;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:18px}
+#ui [data-in]{display:flex}#tabs{order:-1}#tabs [data-m=code]{display:none}
+#code{flex:1;min-height:0}#ed{flex:1;height:auto;min-height:160px}
+}
+@media(max-width:600px){#over .tag{font-size:14px;padding:1px 6px 2px}}
+@media(max-width:480px){#act:not([hidden])+#snd{display:none!important}}
+@media(max-width:360px){#s1{font-size:18px}#s2{font-size:15px}.row{gap:7px}button{font-size:16px}}
