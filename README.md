@@ -16,7 +16,19 @@ A 16-bit computer simulated from 3,621 NAND gates and 124 flip-flops, shown as a
 
 ---
 
-## Run it
+## What is it?
+
+Nand Machine is a 16-bit computer where every bit of logic is built from NAND gates: 3,621 of them, plus 124 flip-flops. It sits on a 3D dev board in your browser that you can spin, zoom into until single gates fill the screen, slow down, and break. It comes with four programs: Snake, fractals, fire and Conway's Life.
+
+## Features
+
+- **Play:** press the arrow keys on the board, swipe the screen, or use your keyboard. Auto hands the snake back to the autopilot.
+- **Fry:** the red button breaks a random gate, choosing one that changes what the program does when it can find one. Repair puts it right.
+- **Chip:** pinch or scroll to dive in, drag to turn, and tap a gate to see its inputs and output or to jam it.
+- **Slow motion:** pull the clock down, or pause and step, to watch signals travel through the gates one instruction at a time.
+- **Code:** edit any program, or write your own, and run it on the chip.
+
+## Getting Started
 
 Serve the folder, then open http://localhost:8000:
 
@@ -25,14 +37,6 @@ python3 -m http.server
 ```
 
 There is nothing to build. Opening `index.html` straight from disk works too, but it runs slower because browsers block the background worker there. The page loads three.js and one font from a CDN, so it needs an internet connection.
-
-## Things to try
-
-- **Play:** press the arrow keys on the board, swipe the screen, or use your keyboard. Auto hands the snake back to the autopilot.
-- **Fry:** the red button breaks a random gate, choosing one that changes what the program does when it can find one. Repair puts it right.
-- **Chip:** pinch or scroll to dive in, drag to turn, and tap a gate to see its inputs and output or to jam it.
-- **Slow motion:** pull the clock down, or pause and step, to watch signals travel through the gates one instruction at a time.
-- **Code:** edit any program, or write your own, and run it on the chip.
 
 ## How it works
 
@@ -92,7 +96,25 @@ loop:  mul r2, r1, r1
        jmp loop
 ```
 
-## Files
+## Tech Stack
 
-- `index.html`: the page, the 3D scene and the controls
-- `cpu.js`: the gates, the assembler, the four programs and the engine that runs them
+- **three.js** for the 3D board and chip
+- **Plain JavaScript** for the gates, the assembler and the engine, in a **web worker**
+- **HTML and CSS**, no framework and no build step
+- Hosted on **GitHub Pages**
+
+## Project Structure
+
+```
+Nand-Machine/
+├── index.html      # The page and its layout
+├── style.css       # All the styles
+├── script.js       # The 3D scene and the controls
+├── cpu.js          # The gates, the assembler, the four programs and the engine
+├── images/         # Logo, link preview and README picture
+└── CNAME           # Custom domain (nandmachine.senvor.dev)
+```
+
+## License
+
+[MIT](LICENSE)
