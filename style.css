@@ -14,7 +14,21 @@ button[aria-pressed=true],.go{background:var(--gold);color:#2b0f3f}.go{box-shado
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
-#flat{position:absolute;left:50%;top:16px;width:min(78vw,46vh);translate:-50% 0;aspect-ratio:1;image-rendering:pixelated;border:10px solid #1a0a24;border-radius:14px;background:#000}
+/* the 2D version, for browsers without WebGL 2 */
+#two{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:14px}
+#flat{flex:none;aspect-ratio:1;image-rendering:pixelated;border:10px solid #4a1c75;border-radius:16px;background:#000;touch-action:none}
+#pad{flex:none;display:flex;align-items:center;gap:38px;padding-bottom:6px}
+#keys{display:grid;grid-template-columns:repeat(3,54px);grid-auto-rows:54px;gap:7px}
+#keys button{padding:0;min-height:0;border-radius:14px;background:#fff3df;color:#4d1f78;box-shadow:inset 0 1px #fff,0 5px #8a5a16;display:grid;place-items:center}
+#keys button:active{box-shadow:inset 0 1px #fff,0 1px #8a5a16}
+#keys #kAuto{background:#cdb6dd}#keys #kAuto[aria-pressed=true]{background:var(--gold);color:#2b0f3f}
+#keys svg{width:28px;height:28px;fill:currentColor}
+#kFry{width:92px;height:92px;padding:0;border-radius:50%;background:#ff2d42;color:#fff6e8;font-size:29px;font-weight:700;box-shadow:inset 0 3px #ff8791,0 6px #9c1328,0 4px 0 9px #4a1c75}
+#kFry:active{box-shadow:inset 0 3px #ff8791,0 1px #9c1328,0 -1px 0 9px #4a1c75}
+#why{flex:none;margin:0;text-align:center;text-wrap:balance;font-size:16px;line-height:1.25;color:#2b0f3f}
+:root[data-theme=dark] #why{color:#fff6e6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #why{color:#fff6e6}}
+@media(min-width:900px){.flat #tabs{display:none}}
 #over{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #over button{position:absolute;left:0;top:0;min-height:0;padding:0;background:none;box-shadow:none;transition:none;pointer-events:auto;visibility:hidden}
 #over .tag{padding:2px 8px 3px;font-size:15px;line-height:1.2;white-space:nowrap;color:var(--c);background:#17071fe6;border-radius:7px;transform-origin:0 100%}

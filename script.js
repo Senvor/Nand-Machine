@@ -285,6 +285,22 @@ const measure=()=>{const r=$('ui').getBoundingClientRect(),s=innerWidth>=900;tb=
 const size=()=>{R.setSize(innerWidth,innerHeight,false);viewKey='';measure()};size();addEventListener('resize',size);repaint();
 return{draw,repaint,boom,select,go,views,moved:()=>!goal,skip(){if(fly&&fly.dur>3)fly.t=1}}};
 
+// ================================================================ the 2D version: the same computer with a plain screen and buttons
+const build2d=why=>{
+  const two=$('two'),cv=$('flat'),g=cv.getContext('2d'),im=g.createImageData(64,64);let shown=null,from=null;
+  $('gl').hidden=true;two.hidden=false;document.body.classList.add('flat');$('why').textContent=why;
+  $('tabs').querySelector('[data-m=chip]').hidden=true;$('clock').dataset.in='code'; // no chip to look into, but pause and step still help with code
+  const key=(id,name,html,fn,to)=>{const b=document.createElement('button');b.id=id;b.setAttribute('aria-label',name);b.innerHTML=html;b.addEventListener('pointerdown',fn);b.addEventListener('click',e=>{if(!e.detail)fn()});to.append(b);return b};
+  for(const[name,k,dx,dy]of PADS){const b=key('k'+name,name,k?`<svg viewBox="0 0 24 24" style="rotate:${[0,90,180,270][k-1]}deg"><path d="M12 5l9 14H3z"/></svg>`:'Auto',k?()=>press(k):()=>setAuto(!auto),$('keys'));b.style.gridArea=`${2-dy}/${2+dx}`}
+  key('kFry','Fry a gate','Fry',fryOne,$('pad'));
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);from=[e.clientX,e.clientY]});
+  cv.addEventListener('pointermove',e=>{if(!from||cur!=='snake')return;const x=e.clientX-from[0],y=e.clientY-from[1];if(Math.max(Math.abs(x),Math.abs(y))>24){press(Math.abs(x)>Math.abs(y)?(x>0?2:4):(y>0?3:1));from=[e.clientX,e.clientY]}});
+  for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>from=null);
+  const fit=()=>{const r=$('ui').getBoundingClientRect(),side=innerWidth>=900,w=side?innerWidth-r.width:innerWidth,h=side?innerHeight:r.top;two.style.width=w+'px';two.style.height=h+'px';
+    $('pad').hidden=!side&&mode==='code';$('why').hidden=h<400;const room=h-30-['pad','why'].reduce((s,i)=>s+($(i).hidden?0:$(i).offsetHeight+16),0);cv.style.width=clamp(Math.min(room,w-28),96,560)+'px'};
+  const panelWatch=new ResizeObserver(fit);panelWatch.observe($('ui'));addEventListener('resize',fit);
+  return{draw(){if(shown!==auto){shown=auto;$('kAuto').setAttribute('aria-pressed',auto)}for(let i=0;i<4096;i++){const c=snap.fb[i];im.data.set([RGB[3*c],RGB[3*c+1],RGB[3*c+2],255],4*i)}g.putImageData(im,0,0)}}};
+
 // ================================================================ controls
 const NAMES={snake:'Snake',mandelbrot:'Fractal',fire:'Fire',life:'Life',custom:'Your program'};
 const marks=()=>{for(const b of $('progs').children)b.setAttribute('aria-pressed',b.dataset.p===cur);for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.m===mode);
@@ -332,15 +348,15 @@ function tell(){
   else if(toast&&now<toast.until){a=toast.a;b=toast.b;l='Repair';f=repair}
   else if(fried.size){a=fried.size===1?'One gate is fried':fried.size+' gates are fried';b='It runs on what still works.';l='Repair';f=repair}
   else if(cur==='snake'){a=auto?'Autopilot is playing':'You are playing';b=auto?'Press an arrow to take over.':'Arrows, or swipe the screen.'}
-  else{a=NAMES[cur];b={mandelbrot:'Tall points lasted longest.',fire:'Heat climbs, drifts and cools.',life:'Cells live or die by their neighbours.',custom:'Running on your code.'}[cur]}
+  else{a=NAMES[cur];b={mandelbrot:(V3?'Tall':'Bright')+' points lasted longest.',fire:'Heat climbs, drifts and cools.',life:'Cells live or die by their neighbours.',custom:'Running on your code.'}[cur]}
   if($('s1').textContent!==a)$('s1').textContent=a;if($('s2').textContent!==b)$('s2').textContent=b;$('act').hidden=!l;if($('act').textContent!==l)$('act').textContent=l;act=f;
   const hot=slow&&s&&mode==='chip'?new Set([...USES[s.w>>>26&15],'decode','pc','read',...((s.w>>>26&15)<10?['result','write']:[])]):null;for(const q of blocks)q.el?.classList.toggle('hot',!!hot?.has(q.k));
   const bar=$('bar').style;if(slow&&s&&s.line&&$('src').value===source){bar.display='block';bar.transform=`translateY(${(s.line-1)*24-$('src').scrollTop}px)`}else bar.display='none'}
 // ---- run
-let last=0,fr=0;const flat=$('flat').getContext('2d'),im=flat.createImageData(64,64);
+let last=0,fr=0,V2=null;
 const tick=now=>{requestAnimationFrame(tick);const dt=clamp((now-last)/1000,.001,.1);last=now;fr++;
   if(eng)eng.run(performance.now(),7);link({t:'frame'});
-  if(V3)V3.draw(now,dt);else if(snap){for(let i=0;i<4096;i++){const c=snap.fb[i];im.data.set([RGB[3*c],RGB[3*c+1],RGB[3*c+2],255],4*i)}flat.putImageData(im,0,0)}
+  if(V3)V3.draw(now,dt);else if(snap)V2.draw();
   if(ac&&snap){const f=snap.snd;vol.gain.setTargetAtTime(f?.05:0,ac.currentTime,.008);if(f)osc.frequency.setTargetAtTime(Math.min(f,4000),ac.currentTime,.002)}
   if(fr%7===0)tell()};
 const start=async d=>{
@@ -348,7 +364,7 @@ const start=async d=>{
   $('progs').addEventListener('click',e=>{if(e.target.dataset.p)base=e.target.dataset.p});
   connect();
   try{await Promise.race([document.fonts.load('700 60px Dosis'),new Promise(r=>setTimeout(r,1400))])}catch(e){}
-  try{if(!T)throw new Error('three.js did not load');V3=build3d()}catch(e){console.error(e);V3=null;$('gl').hidden=true;$('flat').hidden=false}
-  setMode(d?.mode||'play',true);if(d?.mode)V3?.go(V3.views[mode]);requestAnimationFrame(tick)};
+  try{if(!T)throw new Error('three.js did not load');V3=build3d()}catch(e){console.error(e);V3=null;V2=build2d(!T?'Flat version: the 3D did not load. Try reloading.':document.createElement('canvas').getContext('webgl2')?'Flat version: the 3D board did not start.':'Flat version: your browser has no WebGL 2.')}
+  setMode(V2&&d?.mode==='chip'?'play':d?.mode||'play',true);if(d?.mode)V3?.go(V3.views[mode]);requestAnimationFrame(tick)};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({cur,src:$('src').value,mode}));hot?.ready?hot.ready(start):start(hot?.data);
 }
