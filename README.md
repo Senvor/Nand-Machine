@@ -20,6 +20,12 @@ A 16-bit computer simulated from 3,621 NAND gates and 124 flip-flops, shown as a
 
 Nand Machine is a 16-bit computer where every bit of logic is built from NAND gates: 3,621 of them, plus 124 flip-flops. It sits on a 3D dev board in your browser that you can spin, zoom into until single gates fill the screen, slow down, and break. It comes with four programs: Snake, fractals, fire and Conway's Life.
 
+## Why I Built It
+
+I always wondered how a computer actually works under all the layers, and I kept hearing that you can build the whole thing out of just one gate. So I tried it.
+
+I didn't want it to be just a diagram either. I wanted something you can see and poke at, so it became a 3D board you can zoom into until single gates fill the screen, slow down, and break on purpose.
+
 ## Features
 
 - **Play:** pick a program with the four glowing keys, then steer with the joystick, by swiping the screen, or with your arrow keys. Auto hands the snake back to the autopilot.
@@ -114,6 +120,14 @@ Nand-Machine/
 ├── images/         # Logo, link preview and README picture
 └── CNAME           # Custom domain (nandmachine.senvor.dev)
 ```
+
+## What I Learned
+
+- How every other gate, an adder and a whole ALU can be built from just NAND
+- How flip-flops hold a bit, and how registers come out of them
+- Sorting gates by depth so the whole chip can be worked out once per instruction
+- Writing programs like Snake, fractals, fire and Life for my own CPU
+- Keeping thousands of gates running smoothly in Three.js
 
 ## License
 
