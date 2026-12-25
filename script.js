@@ -85,7 +85,10 @@ let dpr=Math.min(devicePixelRatio||1,2);R.setPixelRatio(dpr);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,100);cam.up.set(0,0,1);
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 // ---- sizes, in board units
-const Y0=-9.9,Y1=4.4,CY=-1.25,PK=5.8,DZ=.34,DS=4.5/(W+5),DH=(H+5)*DS,DX=0,PADX=-2.52,PADY=-7.06,PIT=1.5,FX=2.8,FY=-6.62;
+const Y0=-12.7,Y1=4.4,CY=-1.25,PK=5.8,DZ=.34,DS=4.5/(W+5),DH=(H+5)*DS,DX=0,SX=-2.55,SY=-9.42,FX=2.6,FY=-9.42,PY=-5.75;
+const PROG=[['snake','Snake','#35c957'],['mandelbrot','Fractal','#b455ff'],['fire','Fire','#ff6f1c'],['life','Life','#1fb6e6']];
+// copper that runs from the joystick (left) and Fry (right) up the edges of the board into the chip
+const WIRES=[];for(const q of[-1,1])for(let i=0;i<3;i++){const e=4.84-i*.13,y=-8.52+i*.24,t=-3.62-i*.14;WIRES.push({side:q<0?0:1,p:[[3.95,y],[e,y+e-3.95],[e,t-.35],[e-.35,t],[2.9,t]].map(([a,b])=>[a*q,b])})}
 // ---- shapes
 const rr=(w,h,r,P=T.Shape)=>{const s=new P(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-PI/2,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,PI/2);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,PI/2,PI);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,PI,PI*1.5);return s};
 const disc=r=>{const s=new T.Shape();s.absarc(0,0,r,0,2*PI);return s};
@@ -106,16 +109,17 @@ const print=pal=>{const K=112,c=document.createElement('canvas');c.width=10*K;c.
   const pin=i=>(i-6.5)*.36,e=PK/2;
   for(let i=0;i<14;i++){const t=pin(i);
     if(i>0&&i<13)line([[-e-.5,CY+t],[-4.2,CY+t]],.07,pal.trace);
-    const tx=i<7?-3.9+i*.46:FX+(i-10)*.27,ty=i<7?-7.3:FY,y=CY-e-.7-Math.abs(i-6.500)*.05;
-    line([[t,CY-e-.4],[t,y],[tx,y-Math.abs(tx-t)],[tx,ty]],.07,pal.trace);
+    line([[t,CY-e-.4],[t,PY]],.07,pal.trace);
     if(i%2)line([[e+.5,CY+t],[3.62+(i%4)*.05,CY+t],[4.2,CY+t+.5]],.07,pal.trace);
     line([[t,CY+e+.4],[t,2.4+i*.05],[t*1.2,2.6+i*.05+Math.abs(t*.2)],[t*1.2,4.0]],.07,pal.trace);
     for(let s=0;s<4;s++){g.save();g.translate(0,CY);g.rotate(s*PI/2);g.fillStyle=pal.gold;g.fillRect(e+.24,t-.11,.44,.22);g.restore()}}
+  for(const w of WIRES)line(w.p,.08,pal.trace);
   for(const x of[-4.45,4.45])for(const y of[Y0+1.02,Y1-.55]){dot(x,y,.33,pal.gold)}
   for(let i=0;i<24;i++){g.fillStyle=pal.gold;g.fillRect(-4.05+i*.345,Y0,.23,.42)}
   for(const x of[-3.06,3.06])for(const y of[-3.06,3.06])line([[x-Math.sign(x)*.42,CY+y],[x,CY+y],[x,CY+y-Math.sign(y)*.42]],.045,pal.silk);
-  for(let i=0;i<20;i++){g.fillStyle=pal.silk;g.beginPath();g.arc(FX,FY,1.54,i*PI/10,i*PI/10+PI/20);g.arc(FX,FY,1.27,i*PI/10+PI/20+.12,i*PI/10+.12,true);g.fill()}
-  txt('Nand machine',-.22,-8.86,.92,{fit:4.2});
+  for(let i=0;i<24;i++){g.fillStyle=pal.silk;g.beginPath();g.arc(FX,FY,1.98,i*PI/12,i*PI/12+PI/24);g.arc(FX,FY,1.72,i*PI/12+PI/24+.1,i*PI/12+.1,true);g.fill()}
+  PROG.forEach(([,n],i)=>txt(n,(i-1.5)*2.2,PY-1.02,.46,{al:'center'}));
+  txt('Nand machine',0,-11.84,.98,{al:'center',fit:4.1});
   txt('program counter',-4.72,CY,.27,{a:PI/2,al:'center',w:600});txt('score',4.15,1.42,.27,{al:'center',w:600});txt(fmt(N.G)+' gates',4.74,CY-.2,.27,{a:-PI/2,al:'center',w:600});
   return c};
 const tx=c=>{const t=new T.CanvasTexture(c);t.anisotropy=8;t.repeat.set(.1,1/(Y1-Y0));t.offset.set(.5,.5);return t};
@@ -134,7 +138,7 @@ const deskShadow=put(new T.PlaneGeometry(90,90),new T.ShadowMaterial({color:'#6b
  for(let s=0;s<4;s++)for(let i=0;i<14;i++){const d=s%2?hy:hx;L.push(side(s,(i-6.5)*.36,PK/2-.02,0));F.push(side(s,(i-6.5)*.3,d+.19,.345));B.push(side(s,(i-6.5)*.3,d-.07,DZ+.012))}
  many(g,gold,L);many(new T.BoxGeometry(.13,.17,.02),gold,F);many(bw,gold,B)}
 // ---- parts
-const caps=[[3.95,-2.95],[4.5,-2.95],[3.95,-3.35],[4.5,-3.35],[.12,-5.15],[.72,-5.15],[.12,-5.55],[.72,-5.55]];
+const caps=[[3.95,-2.95],[4.5,-2.95],[3.95,-3.35],[4.5,-3.35]];
 {const m=(x,y,z)=>new T.Matrix4().setPosition(x,y,z);many(new T.BoxGeometry(.24,.2,.17),mat('#c98b52',{roughness:.6}),caps.map(([x,y])=>m(x,y,.085)));many(new T.BoxGeometry(.08,.21,.18),silver,caps.flatMap(([x,y])=>[m(x-.15,y,.09),m(x+.15,y,.09)]))}
 put(ext(rr(.66,1.66,.33),.44,.07,3),silver,4.2,-1.45,0);
 put(ext(disc(1),.32,.05,3,24),silver,-1.9,3.35,.05);put(ext(rr(2.3,.5,.08),.2,.03),dark,-1.9,3.35,0);
@@ -144,40 +148,77 @@ const led=new T.InstancedMesh(ext(rr(.24,.22,.05),.16,.03),new T.MeshBasicMateri
 put(ext(rr(1.36,1.22,.1),.36,.05),dark,4.15,.6,0);const sg=document.createElement('canvas');sg.width=128;sg.height=112;const sgT=new T.CanvasTexture(sg);sgT.encoding=T.sRGBEncoding;
 {const o=new T.Mesh(new T.PlaneGeometry(1.2,1.05),new T.MeshBasicMaterial({map:sgT}));o.position.set(4.15,.6,.363);S.add(o)}
 let sgV=null;const seven=v=>{if(v===sgV)return;sgV=v;const g=sg.getContext('2d');g.fillStyle='#1a0710';g.fillRect(0,0,128,112);g.lineWidth=9;g.lineCap='round';(v<0?[10,10]:[v/10%10|0,v%10]).forEach((d,k)=>{const x=24+k*50,m=[63,6,91,79,102,109,125,7,127,111,64][d];[[0,0,1,0],[1,0,1,1],[1,1,1,2],[0,2,1,2],[0,1,0,2],[0,0,0,1],[0,1,1,1]].forEach(([a,b,c,e],i)=>{g.strokeStyle=m>>i&1?'#ff3b4c':'#3a0f1b';const P=5;g.beginPath();g.moveTo(x+a*30+(a===c?0:P),18+b*38+(b===e?0:P));g.lineTo(x+c*30-(a===c?0:P),18+e*38-(b===e?0:P));g.stroke()})});sgT.needsUpdate=true};
-// ---- keys: sculpted caps in a dark housing, wide at the foot, dished on top for a thumb
+// ================================ controls. Everything you press is on the board: four program keys, a joystick, Auto and Fry.
 const dish=(t,h,d)=>h-d*(1-t*t);
-const capGeo=(foot,top,h,q,d)=>{const P=[],K=[],I=[],S=7,n=4*(S+1),rim=.09,A=top/2,
-  ring=(a,z,q,c)=>{for(let e=0;e<4;e++)for(let i=0;i<=S;i++){const g=(e+i/S)*PI/2,k=a-q;P.push((e%3?-k:k)+Math.cos(g)*q,(e<2?k:-k)+Math.sin(g)*q,z);K.push(c,c,c)}};
-  ring(foot/2,0,q,.42);ring(foot/2,.05,q,.5);ring(mix(foot/2,A+rim,.6),(h-rim)*.55,q*.97,.8);
-  for(let k=0;k<=4;k++){const g=k/4*PI/2,a=A+rim*Math.cos(g);ring(a,h-rim+rim*Math.sin(g),q*.92*a/(A+rim),1)}
-  for(const t of[.82,.62,.42,.22])ring(A*t,dish(t,h,d),q*.92*A/(A+rim)*t,1);
+// a sculpted cap, wide at the foot and dished on top; darker towards the foot, like a real key in a deep housing
+const capGeo=(fx,fy,tx,ty,h,q,d)=>{const P=[],K=[],I=[],S=7,n=4*(S+1),rim=.1,A=tx/2,B=ty/2,
+  ring=(a,b,z,q,c)=>{for(let e=0;e<4;e++)for(let i=0;i<=S;i++){const g=(e+i/S)*PI/2;P.push((e%3?q-a:a-q)+Math.cos(g)*q,(e<2?b-q:q-b)+Math.sin(g)*q,z);K.push(c,c,c)}};
+  ring(fx/2,fy/2,0,q,.42);ring(fx/2,fy/2,.05,q,.5);ring(mix(fx/2,A+rim,.6),mix(fy/2,B+rim,.6),(h-rim)*.55,q*.97,.8);
+  for(let k=0;k<=4;k++){const g=k/4*PI/2,c=rim*Math.cos(g);ring(A+c,B+c,h-rim+rim*Math.sin(g),q*.9-rim+c,1)}
+  for(const t of[.82,.62,.42,.22])ring(A*t,B*t,dish(t,h,d),(q*.9-rim)*t,1);
   const R=P.length/3/n;for(let i=0;i<R-1;i++)for(let j=0;j<n;j++){const a=i*n+j,b=i*n+(j+1)%n,c=b+n,e=a+n;I.push(a,b,c,a,c,e)}
   const m=P.length/3;P.push(0,0,dish(0,h,d));K.push(1,1,1);for(let j=0;j<n;j++)I.push((R-1)*n+j,(R-1)*n+(j+1)%n,m);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));g.setIndex(I);g.computeVertexNormals();return g};
-const legend=(size,z,c,paint)=>{const g=new T.PlaneGeometry(size,size,12,12),p=g.getAttribute('position');for(let i=0;i<p.count;i++)p.setZ(i,z(p.getX(i),p.getY(i))+.01);
-  const k=document.createElement('canvas');k.width=k.height=192;const x=k.getContext('2d');x.fillRect(0,0,192,192);x.fillStyle=x.strokeStyle='#fff';x.translate(96,96);x.lineJoin='round';paint(x);
+const legend=(size,z,c,paint)=>{const g=new T.PlaneGeometry(size,size,12,12),p=g.getAttribute('position');for(let i=0;i<p.count;i++)p.setZ(i,z(p.getX(i),p.getY(i))+.012);
+  const k=document.createElement('canvas');k.width=k.height=192;const x=k.getContext('2d');x.fillRect(0,0,192,192);x.fillStyle=x.strokeStyle='#fff';x.translate(96,96);paint(x);
   const t=new T.CanvasTexture(k);t.anisotropy=8;return new T.Mesh(g,new T.MeshBasicMaterial({color:c,alphaMap:t,transparent:true,depthWrite:false}))};
 const word=(w,px)=>x=>{x.font=`700 ${px}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(w,0,5)};
-const lathe=p=>{const g=new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),56);g.rotateX(PI/2);return g};
-const rpoly=(p,q)=>{const o=new T.Shape(),n=p.length,to=(b,a)=>{const l=Math.hypot(a[0]-b[0],a[1]-b[1]),t=Math.min(q,l/2)/l;return[b[0]+(a[0]-b[0])*t,b[1]+(a[1]-b[1])*t]};p.forEach((b,i)=>{const u=to(b,p[(i+n-1)%n]),v=to(b,p[(i+1)%n]);i?o.lineTo(...u):o.moveTo(...u);o.quadraticCurveTo(...b,...v)});o.closePath();return o};
-{const q=PIT*1.5+.03,a=PIT*.5+.03;put(ext(rpoly([[-a,q],[-a,a],[-q,a],[-q,-a],[-a,-a],[-a,-q],[a,-q],[a,-a],[q,-a],[q,a],[a,a],[a,q]],.3),.26,.07,3),dark,PADX,PADY,0)}
-const CREAM=new T.Color('#f4e6d0'),GOLD=new T.Color('#ffb52e'),LILAC=new T.Color('#b49cc9'),CAPH=.64,capG=capGeo(1.4,1.04,CAPH,.34,.06),onDish=(x,y)=>dish(Math.min(1,Math.max(Math.abs(x),Math.abs(y))/.52),CAPH,.06);
-const keys=PADS.map(([name,k,dx,dy])=>{const g=new T.Group(),m=new T.MeshStandardMaterial({color:'#f4e6d0',vertexColors:true,roughness:.42,emissive:'#ff8a00',emissiveIntensity:0});g.position.set(PADX+dx*PIT,PADY+dy*PIT,.1);S.add(g);
-  put(capG,m,0,0,0,g).receiveShadow=false; // no shadow of its own on itself: that is what made the edges look torn
-  const leg=legend(1.02,onDish,k?'#54258a':'#2b0f3f',k?x=>{x.rotate(Math.atan2(dx,dy));x.lineWidth=20;x.beginPath();x.moveTo(0,-44);x.lineTo(46,34);x.lineTo(-46,34);x.closePath();x.fill();x.stroke()}:word('Auto',76));g.add(leg);
-  return{name,k,g,m,leg,base:.1,down:0,tap:0,z:0,hot:0,lit:0,r:.75,top:.7}});
-const plunger=new T.MeshStandardMaterial({color:'#ff2036',roughness:.2,emissive:'#ff1a1a',emissiveIntensity:.05,side:T.DoubleSide});
-{const g=new T.Group();g.position.set(FX,FY,.1);S.add(g);
- put(lathe([[1.3,0],[1.3,.17],[1.27,.26],[1.19,.31],[1.1,.31],[1.03,.27],[1.01,.18],[1.01,0]]),mat('#1b0a26',{roughness:.3,side:T.DoubleSide}),FX,FY,0);
- put(lathe([[.97,0],[.97,.5],[.955,.59],[.91,.66],[.84,.7],[.75,.71],[.6,.692],[.4,.674],[.2,.664],[0,.66]]),plunger,0,0,0,g).receiveShadow=false;
- g.add(legend(1.46,(x,y)=>.66+.05*Math.min(1,(x*x+y*y)/.56)+.004,'#fff6e8',word('Fry',94)));
- keys.push({name:'Fry a gate',k:-1,g,m:plunger,base:.1,down:0,tap:0,z:0,hot:0,lit:0,r:1.02,top:.78})}
+const dots=n=>x=>DOTS[n].split('|').forEach((q,b)=>[...q].forEach((c,a)=>{if(c!=='.')x.fillRect((a-4.5)*20,(b-4.5)*20,20.5,20.5)}));
+const lathe=p=>{const g=new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),64);g.rotateX(PI/2);return g};
+const gloss=(c,q)=>mat(c,{roughness:q,side:T.DoubleSide});
+// soft light that a lit part throws on what is around it
+const haloT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),k=g.createRadialGradient(64,64,8,64,64,64);k.addColorStop(0,'#fff');k.addColorStop(.45,'#777');k.addColorStop(1,'#000');g.fillStyle=k;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
+const halo=(w,h,x,y,z,c)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:haloT,color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));o.position.set(x,y,z);o.renderOrder=2;S.add(o);return o};
+const keys=[],addKey=o=>{keys.push({base:.1,down:0,tap:0,z:0,hot:0,on:0,idle:0,gain:.4,spill:0,lit:()=>false,...o});return keys[keys.length-1]};
+// ---- program keys, each in the colour of what it draws
+put(ext(rr(9,1.72,.34),.26,.07,3),dark,0,PY,0);
+{const G=capGeo(1.98,1.4,1.5,.98,.66,.32,.07),z=(x,y)=>dish(Math.min(1,Math.max(Math.abs(x)/.75,Math.abs(y)/.49)),.66,.07);
+ PROG.forEach(([id,name,c],i)=>{const x=(i-1.5)*2.2,g=new T.Group(),col=new T.Color(c);g.position.set(x,PY,.1);S.add(g);
+  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.3,emissive:col});put(G,m,0,0,0,g).receiveShadow=false;const l=legend(.98,z,'#ffffff',dots(id));g.add(l);
+  addKey({name,g,m,ink:l.material,x,y:PY,rx:1.02,ry:.82,top:.5,col,dim:col.clone().multiplyScalar(.2).add(new T.Color('#1a0a26')),halo:halo(3.4,3,x,PY,.27,c),gain:.5,spill:.75,lit:()=>base===id,fire:()=>pickProgram(id),prog:id})})}
+// ---- Auto: glows while the autopilot has the stick
+{const g=new T.Group(),col=new T.Color('#ffae1f'),m=new T.MeshStandardMaterial({vertexColors:true,roughness:.35,emissive:col});g.position.set(.02,-7.72,.02);S.add(g);
+ put(ext(rr(1.72,1.02,.45),.16,.05,3),dark,.02,-7.72,0);put(capGeo(1.52,.84,1.16,.5,.46,.4,.04),m,0,0,0,g).receiveShadow=false;
+ g.add(legend(1.3,(x,y)=>dish(Math.min(1,Math.max(Math.abs(x)/.58,Math.abs(y)/.25)),.46,.04),'#2b0f3f',word('Auto',72)));
+ addKey({name:'Auto',base:.02,g,m,x:.02,y:-7.72,rx:.9,ry:.62,top:.3,col,dim:new T.Color('#a98fc2'),halo:halo(2.7,2.1,.02,-7.72,.17,'#ffae1f'),gain:.36,spill:.5,lit:()=>auto&&isSnake,fire:()=>setAuto(!auto)})}
+// ---- Fry: a big arcade plunger in a ring of lights
+const FL=20,fryLed=new T.InstancedMesh(new T.SphereGeometry(.075,10,8),new T.MeshBasicMaterial(),FL),EMBER=new T.Color('#4d0a1a'),HOT=new T.Color('#ff3346'),WHITE=new T.Color('#fff1c4'),tint=new T.Color();let fryAt=-1e9;
+{const g=new T.Group(),col=new T.Color('#ff1a30'),m=new T.MeshStandardMaterial({color:col,roughness:.16,emissive:'#ff1420',side:T.DoubleSide});g.position.set(FX,FY,.12);S.add(g);
+ put(lathe([[1.64,0],[1.64,.22],[1.6,.34],[1.52,.4],[1.38,.4],[1.31,.35],[1.29,.2],[1.29,0]]),gloss('#1b0a26',.28),FX,FY,0);
+ put(lathe([[1.24,0],[1.24,.66],[1.215,.79],[1.15,.88],[1.06,.93],[.95,.945],[.74,.92],[.5,.9],[.25,.89],[0,.885]]),m,0,0,0,g).receiveShadow=false;
+ g.add(legend(1.9,(x,y)=>.885+.06*Math.min(1,(x*x+y*y)/.9),'#fff6e8',word('Fry',92)));
+ for(let i=0;i<FL;i++){const a=i/FL*2*PI;fryLed.setMatrixAt(i,new T.Matrix4().setPosition(FX+Math.cos(a)*1.45,FY+Math.sin(a)*1.45,.4));fryLed.setColorAt(i,EMBER)}fryLed.frustumCulled=false;S.add(fryLed);
+ addKey({name:'Fry a gate',base:.12,g,m,x:FX,y:FY,rx:1.42,ry:1.42,top:.75,round:true,col,dim:col,idle:.06,gain:.8,halo:halo(4.8,4.8,FX,FY,.02,'#ff2a3c'),spill:.75,fire:()=>{fryAt=performance.now();head[1]=0;fryOne()},fry:true})}
+// ---- the joystick
+const DIRS=[[0,1],[1,0],[0,-1],[-1,0]],stick={x:0,y:0,vx:0,vy:0,ax:0,ay:0,hold:false,kick:0,k:0},sg3=new T.Group(),AMBER=new T.Color('#ffd15c'),DUSK=new T.Color('#7a55a3');
+put(lathe([[1.76,0],[1.76,.18],[1.72,.29],[1.62,.35],[1.46,.35],[1.38,.3],[1,.16],[.5,.1],[0,.1]]),gloss('#1b0a26',.34),SX,SY,0);
+const rimLight=new T.Mesh(new T.TorusGeometry(1.54,.05,8,72),new T.MeshBasicMaterial());rimLight.position.set(SX,SY,.35);S.add(rimLight);const stickHalo=halo(4.9,4.9,SX,SY,.02,'#ffae1f');
+sg3.position.set(SX,SY,.18);S.add(sg3);
+{const add=(g,m,z)=>{const o=put(g,m,0,0,z,sg3);o.castShadow=o.receiveShadow=false;return o},sh=new T.CylinderGeometry(.17,.21,1,24);sh.rotateX(PI/2);
+ add(lathe([[.74,0],[.7,.07],[.4,.16],[.24,.2],[0,.2]]),gloss('#3a1a55',.4),.02);add(sh,silver,.65);add(new T.SphereGeometry(.8,44,32),mat('#ffa91a',{roughness:.13,emissive:'#ff8a00',emissiveIntensity:.08}),1.4)}
+const shade=new T.Mesh(new T.PlaneGeometry(2.5,2.5),new T.MeshBasicMaterial({color:'#0d0314',alphaMap:haloT,transparent:true,opacity:.6,depthWrite:false}));shade.renderOrder=1;S.add(shade);
+const arrows=DIRS.map(([x,y])=>{const o=new T.Mesh(ext(poly([[0,.21],[-.23,-.14],[.23,-.14]]),.08,.02),new T.MeshBasicMaterial({color:DUSK}));o.position.set(SX+x*1.96,SY+y*1.96,.01);o.rotation.z=-Math.atan2(x,y);S.add(o);return o});
+// ---- light that races along the copper from a control into the chip
+const head=[99,99];let rush;
+{const P=[],A=[],I=[];for(const w of WIRES){let d=0;for(let i=1;i<w.p.length;i++){const[a,b]=[w.p[i-1],w.p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*.085,ny=(b[0]-a[0])/l*.085,n=P.length/3;P.push(a[0]+nx,a[1]+ny,.018,a[0]-nx,a[1]-ny,.018,b[0]+nx,b[1]+ny,.018,b[0]-nx,b[1]-ny,.018);A.push(d,1,w.side,d,-1,w.side,d+l,1,w.side,d+l,-1,w.side);I.push(n,n+1,n+2,n+1,n+3,n+2);d+=l}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('aW',new T.Float32BufferAttribute(A,3));g.setIndex(I);
+ rush=new T.Mesh(g,new T.ShaderMaterial({uniforms:{uH:{value:new T.Vector2(99,99)}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,vertexShader:'attribute vec3 aW;varying vec3 vW;void main(){vW=aW;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec2 uH;varying vec3 vW;void main(){float d=(vW.z<.5?uH.x:uH.y)-vW.x,a=(d>0.?exp(-d*.75):exp(d*9.))*(1.-vW.y*vW.y*.7);vec3 c=vW.z<.5?vec3(1.,.72,.2):vec3(1.,.3,.22);gl_FragColor=vec4(c*a*1.25+vec3(1.,.9,.8)*exp(-abs(d)*7.)*a,1.);}'}));rush.frustumCulled=false;rush.renderOrder=2;S.add(rush)}
 let lastDir=-1;const moveKeys=(now,dt,s)=>{
-  if(s&&s.dir!==lastDir){if(auto&&isSnake&&lastDir>=0){const k=keys[s.dir];if(k)k.tap=now+170}lastDir=s.dir} // the autopilot really presses the keys
-  for(const k of keys){const on=k.down||now<k.tap,lit=k.k===0&&auto&&isSnake;k.z+=((on?-.21:lit?-.08:0)-k.z)*Math.min(1,dt*32);k.hot+=((on?1:0)-k.hot)*Math.min(1,dt*(on?45:8));k.lit+=((lit?1:0)-k.lit)*Math.min(1,dt*12);k.g.position.z=k.base+k.z;
-    if(k.k>0){k.m.color.lerpColors(CREAM,GOLD,k.hot);k.m.emissiveIntensity=k.hot*.34}
-    else if(!k.k){k.m.color.lerpColors(LILAC,GOLD,Math.max(k.lit,k.hot));k.m.emissiveIntensity=k.lit*.26}
-    else k.m.emissiveIntensity=.05+k.hot*.8+(fried.size?(still?.3:.26+.22*Math.sin(now*.006)):0)}};
+  if(s&&s.dir!==lastDir){if(isSnake&&lastDir>=0)head[0]=0;lastDir=s.dir}
+  for(let i=0;i<2;i++)head[i]+=dt*19;rush.material.uniforms.uH.value.set(head[0],head[1]);rush.visible=Math.min(head[0],head[1])<16;
+  const blaze=fried.size?(still?.35:.3+.25*Math.sin(now*.006)):0;
+  for(const k of keys){const p=k.down||now<k.tap,l=k.lit();k.z+=((p?-.24:l?-.1:0)-k.z)*Math.min(1,dt*32);k.hot+=((p?1:0)-k.hot)*Math.min(1,dt*(p?45:7));k.on+=((l?1:0)-k.on)*Math.min(1,dt*11);k.g.position.z=k.base+k.z;
+    const v=Math.max(k.on,k.hot,k.fry?blaze:0);k.m.color.lerpColors(k.dim,k.col,v);k.m.emissiveIntensity=k.idle+v*k.gain;k.halo.material.color.copy(k.col).multiplyScalar(v*k.spill);k.halo.visible=v>.01;if(k.ink)k.ink.opacity=.55+.45*v}
+  // lights around Fry chase when you hit it, then blink for as long as something is burning
+  const t=(now-fryAt)/1000;for(let i=0;i<FL;i++){let v=fried.size?(still||((i+(now/280|0))&1)?.9:.1):.16;tint.lerpColors(EMBER,HOT,v);if(t<1.1){const d=((t*2.4-i/FL)%1+1)%1;tint.lerp(WHITE,Math.exp(-d*6)*(1.1-t))}fryLed.setColorAt(i,tint)}fryLed.instanceColor.needsUpdate=true;
+  // the stick: your thumb, a key press, or the autopilot leaning it the way the snake is going
+  const own=auto&&isSnake,[tx,ty]=stick.hold?[stick.ax,stick.ay]:now<stick.kick?DIRS[stick.k]:own&&s&&s.dir>=0?DIRS[s.dir]:[0,0];
+  if(still){stick.x=tx;stick.y=ty}else for(let n=Math.ceil(dt/.008),h=dt/n;n--;){stick.vx+=((tx-stick.x)*430-stick.vx*25)*h;stick.vy+=((ty-stick.y)*430-stick.vy*25)*h;stick.x+=stick.vx*h;stick.y+=stick.vy*h}
+  const l=Math.hypot(stick.x,stick.y);if(l>.001)sg3.quaternion.setFromAxisAngle(V(-stick.y/l,stick.x/l,0),Math.min(1.15,l)*.46);else sg3.quaternion.identity();
+  const f=Math.sin(Math.min(1.15,l)*.46)*1.4/(l||1);shade.position.set(SX+stick.x*f+.72,SY+stick.y*f+.9,.37);
+  arrows.forEach((o,i)=>o.material.color.lerpColors(DUSK,AMBER,clamp((stick.x*DIRS[i][0]+stick.y*DIRS[i][1])*1.6-.5,0,1)));
+  glowA+=((own?1:stick.hold?.75:.12)-glowA)*Math.min(1,dt*8);rimLight.material.color.lerpColors(DUSK,AMBER,glowA);stickHalo.material.color.set('#ffae1f').multiplyScalar(glowA*.55)};let glowA=0;
 // ---- the screen: 4,096 blocks whose height is their brightness
 const D=new T.Group();D.position.set(0,2.2,.32);D.rotation.x=PI/3;S.add(D);
 put(ext(rr(8,8,.4),.42,.12,3),dark,0,4,-.22,D);
@@ -272,7 +313,7 @@ const cast=(px,py)=>ray.setFromCamera(ndc.set(px/innerWidth*2-1,1-py/innerHeight
 const ground=(px,py,z)=>{cast(px,py);const o=ray.ray,t=(z-o.origin.z)/o.direction.z;return t>0&&t<200?hitP.clone().copy(o.origin).addScaledVector(o.direction,t):null};
 const onScreen=(px,py)=>{cast(px,py);const p=new T.Plane().setFromNormalAndCoplanarPoint(V(0,-sB,.5),V(0,2.2,.32)),h=ray.ray.intersectPlane(p,V(0,0,0));if(!h)return false;const t=(h.z-.32)/sB;return Math.abs(h.x)<4&&t>0&&t<8};
 const loose=()=>{goal=null;fly=null};
-const keep=()=>{const m=mode==='chip';C.x=clamp(C.x,m?-2.7:-5,m?2.7:5);C.y=clamp(C.y,m?CY-2.7:-9.5,m?CY+2.7:6)};
+const keep=()=>{const m=mode==='chip';C.x=clamp(C.x,m?-2.7:-5,m?2.7:5);C.y=clamp(C.y,m?CY-2.7:-12,m?CY+2.7:6)};
 const zoom=(k,px,py)=>{loose();const max=views.play().d*1.35;C.d=Math.max(C.d,.01);if(k<1)C.z=mix(C.z,DZ,1-k*k);const a=ground(px,py,C.z);C.d=clamp(C.d*k,.22,max);aim();const b=ground(px,py,C.z);if(a&&b){C.x+=a.x-b.x;C.y+=a.y-b.y}keep();aim();if(mode==='play'&&C.d<10&&Math.abs(C.x)<3.2&&Math.abs(C.y-CY)<3.4)setMode('chip',true)};
 const pan=(x0,y0,x1,y1)=>{loose();const a=ground(x0,y0,C.z),b=ground(x1,y1,C.z);if(a&&b){C.x+=a.x-b.x;C.y+=a.y-b.y;keep()}};
 const orbit=(dx,dy)=>{loose();C.th-=dx*.0075;C.ph=clamp(C.ph+dy*.006,.1,1.52)};
@@ -292,12 +333,18 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(C)zoom(Math.exp(clamp(e.de
 const pxu=()=>area().f*DS/C.d;
 // ---- page elements that sit on top of 3D things
 const over=$('over');
-for(const k of keys){const b=document.createElement('button');b.setAttribute('aria-label',k.name);b.style.borderRadius=k.k<0?'50%':'24%';const fire=()=>{k.k<0?fryOne():k.k?press(k.k):setAuto(!auto)};
-  b.addEventListener('pointerdown',()=>{k.down=1;k.tap=performance.now()+110;fire()});for(const t of['pointerup','pointerleave','pointercancel'])b.addEventListener(t,()=>k.down=0);b.addEventListener('click',e=>{if(!e.detail){k.tap=performance.now()+140;fire()}});over.append(b);k.el=b}
+for(const k of keys){const b=document.createElement('button');b.setAttribute('aria-label',k.name);b.style.borderRadius=k.round?'50%':'16px';
+  b.addEventListener('pointerdown',()=>{k.down=1;k.tap=performance.now()+110;k.fire()});for(const t of['pointerup','pointerleave','pointercancel'])b.addEventListener(t,()=>k.down=0);b.addEventListener('click',e=>{if(!e.detail){k.tap=performance.now()+140;k.fire()}});over.append(b);k.el=b}
+const grip=document.createElement('button');grip.setAttribute('aria-label','Joystick. Drag it to steer, or use the arrow keys.');grip.style.borderRadius='50%';grip.style.touchAction='none';over.append(grip);
+{let last=0;const lean=e=>{const p=ground(e.clientX,e.clientY,1.35);if(!p)return;let x=(p.x-SX)/1.25,y=(p.y-SY)/1.25;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.ax=x;stick.ay=y;
+  if(l<.34)return;const flat=Math.abs(x),tall=Math.abs(y),was=last===2||last===4;if(last&&Math.abs(flat-tall)<.14)return;const k=flat>tall?(x>0?2:4):(y>0?1:3);if(k!==last){last=k;press(k)}};
+ grip.addEventListener('pointerdown',e=>{try{grip.setPointerCapture(e.pointerId)}catch(x){}stick.hold=true;last=0;lean(e)});grip.addEventListener('pointermove',e=>{if(stick.hold)lean(e)});
+ for(const t of['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(t,()=>{stick.hold=false;stick.ax=stick.ay=0})}
+const targets=[...keys,{el:grip,x:SX,y:SY,rx:1.75,ry:1.8,top:.62,g:{position:V(SX,SY,.1)}}];
 for(const b of blocks){const e=document.createElement('button');e.className='tag';e.textContent=BLOCK[b.k][0];e.style.setProperty('--c',BLOCK[b.k][1]);e.onclick=()=>pickBlock(b);over.append(e);b.el=e}
 const byWidth=[...blocks].sort((a,b)=>b.w*b.h-a.w*a.h),scr=p=>{p.project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight,p.z]};
 const place=()=>{const a=area();
-  for(const k of keys){const s=k.el.style;if(mode!=='play'){s.visibility='hidden';continue}const p=k.g.position,q=scr(V(p.x,p.y,p.z+k.top)),r=Math.max(k.r*a.f/cam.position.distanceTo(p),C.d<44?23:0),v=k.r*a.f/C.d>12&&q[1]<a.h+r&&q[2]<1&&C.ph>.35;s.visibility=v?'visible':'hidden';if(v){s.width=s.height=2*r+'px';s.transform=`translate(${q[0]-r}px,${q[1]-r}px)`}}
+  for(const k of targets){const s=k.el.style;if(mode!=='play'){s.visibility='hidden';continue}const c=V(k.x,k.y,k.g.position.z+k.top),f=a.f/cam.position.distanceTo(c),q=scr(c),w=Math.max(k.rx*f,23),h=Math.max(k.ry*f*(k.round?1:.9),22),v=k.rx*f>11&&q[1]<a.h+h&&q[2]<1&&C.ph>.35;s.visibility=v?'visible':'hidden';if(v){s.width=2*w+'px';s.height=2*h+'px';s.transform=`translate(${q[0]-w}px,${q[1]-h}px)`}}
   const u=pxu(),show=mode==='chip'&&!sel&&u>2.2&&u<24&&!fly,put=[];
   for(const b of byWidth){const s=b.el.style;let v=show&&(!selB||selB===b);if(v){const q=scr(world(b.x-.8,b.y+.7,.9)),w=b.ew,h=b.eh,x=clamp(q[0],6,a.w-w-6),y=q[1]-h;v=q[0]>-w*.6&&q[0]<a.w-10&&y>-4&&y<a.h-h&&!put.some(o=>x<o[0]+o[2]+3&&x+w+3>o[0]&&y<o[1]+o[3]+1&&y+h+1>o[1]);if(v){put.push([x,y,w,h]);s.transform=`translate(${x}px,${y}px)`}}s.visibility=v?'visible':'hidden'}};
 // ---- every frame
@@ -330,8 +377,8 @@ const draw=(now,dt)=>{
   slowT+=dt;if(++slowN===90){if(slowT/90>.027&&dpr>1.1){dpr=Math.max(1,dpr-.35);R.setPixelRatio(dpr)}slowT=slowN=0}};
 const LC=[new T.Color('#3a1233'),new T.Color('#ff8a3a')];
 const measure=()=>{const r=$('ui').getBoundingClientRect(),s=onSide(r);tb=s?0:innerHeight-r.top;tr=s?r.width:0;for(const b of blocks){b.ew=b.el.offsetWidth;b.eh=b.el.offsetHeight}};const panelWatch=new ResizeObserver(measure);panelWatch.observe($('ui'));
-const size=()=>{R.setSize(innerWidth,innerHeight,false);viewKey='';measure()};size();addEventListener('resize',size);repaint();cv.addEventListener('webglcontextrestored',()=>{theme();repaint()});
-return{draw,repaint,boom,select,go,views,moved:()=>!goal,tap(k){keys[k-1].tap=performance.now()+140},skip(){if(fly&&fly.dur>3)fly.t=1}}};
+const size=()=>{R.setSize(innerWidth,innerHeight,false);viewKey='';measure()};document.body.classList.add('three');size();addEventListener('resize',size);repaint();cv.addEventListener('webglcontextrestored',()=>{theme();repaint()});
+return{draw,repaint,boom,select,go,views,moved:()=>!goal,tap(k){if(!stick.hold){stick.kick=performance.now()+190;stick.k=k-1}head[0]=0},mark(){for(const k of keys)if(k.prog)k.el.setAttribute('aria-pressed',k.lit())},skip(){if(fly&&fly.dur>3)fly.t=1}}};
 
 // ================================================================ the 2D version: the same computer with a plain screen and buttons
 const build2d=why=>{
@@ -353,13 +400,13 @@ const build2d=why=>{
 
 // ================================================================ controls
 const NAMES={snake:'Snake',mandelbrot:'Fractal',fire:'Fire',life:'Life',custom:'Your program'};
-const marks=()=>{for(const b of $('progs').children)b.setAttribute('aria-pressed',b.dataset.p===base);for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.m===mode);
+const marks=()=>{for(const b of $('progs').children)b.setAttribute('aria-pressed',b.dataset.p===base);for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.m===mode);V3?.mark();
   face($('pp'),paused?'run':'halt',paused?'Run':'Pause');$('pp').setAttribute('aria-pressed',paused);$('st').hidden=!paused;$('hzOut').textContent=['Slow motion','6 a second','2,000 a second','Full speed'][hzI];
   $('gate').hidden=!sel;$('break').hidden=!!sel;$('rep').disabled=!fried.size;if(sel){const v=fried.get(sel.id);$('fix').disabled=v===undefined;$('on').setAttribute('aria-pressed',v===1);$('off').setAttribute('aria-pressed',v===0)}};
 function setMode(m,stay){mode=m;$('ui').dataset.mode=m;if(m!=='chip'||!stay){sel=selB=null;V3?.select(null)}if(!stay)V3?.go(V3.views[m]);marks();tell()}
 function pick(c){sel=c;selB=null;V3?.select(c);if(c)V3?.go(V3.views.gate(c));marks();tell()}
 function pickBlock(b){sel=null;selB=b;V3?.select(null);V3?.go(V3.views.block(b));marks();tell()}
-function press(k){if(isSnake&&auto){auto=false;tell()}link({t:'key',k});blip();buzz(9)}
+function press(k){if(isSnake&&auto){auto=false;tell()}link({t:'key',k});V3?.tap(k);blip();buzz(9)}
 function setAuto(v){auto=v;link({t:'auto',on:v});tell()}
 function fryOne(){link({t:'fryRandom'});buzz([18,40,55])}
 function setPaused(v){paused=v;link({t:'pause',on:v});marks();tell()}
@@ -369,8 +416,9 @@ $('progs').innerHTML=Object.keys(N.programs).map(k=>`<button data-p="${k}">${ico
 const load=(name,src)=>{if(paused)setPaused(false);source=src;if($('src').value!==src)$('src').value=src;link({t:'load',name,src})};
 // switching programs keeps what you typed in each one
 const drafts={},works=t=>{try{N.assemble(t);return true}catch(e){return false}};
-$('progs').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;const v=$('src').value;if(v===N.programs[base])delete drafts[base];else drafts[base]=v;
-  base=k;const d=drafts[k];load(d&&works(d)?'custom':k,d&&works(d)?d:N.programs[k]);if(d)$('src').value=d;marks()};
+$('progs').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(k)pickProgram(k)};
+function pickProgram(k){const v=$('src').value;if(v===N.programs[base])delete drafts[base];else drafts[base]=v;
+  base=k;const d=drafts[k];load(d&&works(d)?'custom':k,d&&works(d)?d:N.programs[k]);if(d)$('src').value=d;marks()}
 $('tabs').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m)setMode(m)};
 $('rst').onclick=()=>link({t:'reset'});$('fry').onclick=fryOne;$('rep').onclick=()=>link({t:'repair'});
 $('hz').oninput=e=>setHz(+e.target.value);
@@ -380,7 +428,7 @@ $('asm').onclick=()=>{const v=$('src').value,k=Object.keys(N.programs).find(k=>N
 $('undo').onclick=()=>{delete drafts[base];load(base,N.programs[base])};
 $('how').onclick=()=>{const o=$('ref').hidden;$('ref').hidden=!o;$('how').setAttribute('aria-expanded',o)};
 $('ref').innerHTML=[['li r1, 5','Put a number in a register, r1 to r7'],['add r1, r2, r3','Also sub, mul, and, or, xor. The last one can be a number'],['shl r1, r2, 4','Shift left. shr goes right, sar goes right and keeps the sign'],['ld r1, [r2+8]','Read memory'],['st r1, [r2+8]','Write memory'],['beq r1, r2, name','Jump if equal. bne if different, blt if less'],['jmp name','Jump. call and ret for routines, which use r7'],['name:','A place to jump to'],['.data 0x300 1 2','Fill memory before the start'],['0x8000','First of 4,096 pixels, RGB565, 64 to a row'],['0xFFF0','Key: 1 up, 2 right, 3 down, 4 left'],['0xFFF1','A fresh random number'],['0xFFF2','Timer, 60 ticks a second'],['0xFFF3','Speaker pitch in hertz'],['a | b','Two instructions on one line. ; starts a comment']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/TEXTAREA|INPUT/.test(e.target.tagName))return;const k={arrowup:1,arrowright:2,arrowdown:3,arrowleft:4,w:1,d:2,s:3,a:4}[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat){press(k);V3?.tap(k)}}else if(e.key==='Escape')setMode('play')});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/TEXTAREA|INPUT/.test(e.target.tagName))return;const k={arrowup:1,arrowright:2,arrowdown:3,arrowleft:4,w:1,d:2,s:3,a:4}[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)press(k)}else if(e.key==='Escape')setMode('play')});
 // every button stays down long enough to see, even on the quickest tap
 addEventListener('pointerdown',e=>{const b=e.target.closest?.('button');if(!b||b.disabled)return;const t=performance.now(),up=()=>{setTimeout(()=>b.classList.remove('dn'),Math.max(0,110-(performance.now()-t)));for(const n of['pointerup','pointercancel'])removeEventListener(n,up,true)};
   b.classList.add('dn');for(const n of['pointerup','pointercancel'])addEventListener(n,up,true);if(!b.closest('#over,#keys')&&b.id!=='kFry'){buzz(7);blip()}},true);
@@ -410,7 +458,7 @@ function tell(){
   else if(fried.size){a=fried.size===1?'One gate is fried':fried.size+' gates are fried';b='It runs on what still works.';l='Repair';f=repair}
   else if(paused){a='Paused';b='The clock is stopped.';l='Run';f=go}
   else if(hzI<2){a=hzI?'Slow clock':'Slow motion';b='Too slow to play.';l='Full speed';f=full}
-  else if(isSnake){a=auto?'Autopilot is playing':'You are playing';b=auto?'Press an arrow to take over.':'Arrows, or swipe the screen.'}
+  else if(isSnake){a=auto?'Autopilot is playing':'You are playing';b=auto?(V3?'Grab the stick to take over.':'Press an arrow to take over.'):V3?'Drag the stick, or swipe the screen.':'Arrows, or swipe the screen.'}
   else{a=NAMES[cur];b={mandelbrot:(V3?'Tall':'Bright')+' points lasted longest.',fire:'Heat climbs, drifts and cools.',life:'Cells live or die by their neighbours.',custom:'Running on your code.'}[cur]}
   if(mode==='play'&&!l&&V3?.moved()){l='Reset view';f=home}
   if($('s1').textContent!==a)$('s1').textContent=a;if($('s2').textContent!==b)$('s2').textContent=b;$('act').hidden=!l;if($('act').textContent!==l)$('act').textContent=l;act=f;

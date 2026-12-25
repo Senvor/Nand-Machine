@@ -22,7 +22,7 @@ Nand Machine is a 16-bit computer where every bit of logic is built from NAND ga
 
 ## Features
 
-- **Play:** press the arrow keys on the board, swipe the screen, or use your keyboard. Auto hands the snake back to the autopilot.
+- **Play:** pick a program with the four glowing keys, then steer with the joystick, by swiping the screen, or with your arrow keys. Auto hands the snake back to the autopilot.
 - **Fry:** the red button breaks a random gate, choosing one that changes what the program does when it can find one. Repair puts it right.
 - **Chip:** pinch or scroll to dive in, drag to turn, and tap a gate to see its inputs and output or to jam it.
 - **Slow motion:** pull the clock down, or pause and step, to watch signals travel through the gates one instruction at a time.
