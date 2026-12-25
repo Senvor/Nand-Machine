@@ -255,7 +255,7 @@ body:  add r1, r6, 0x84 | st r1, [r6+BODY] | st r1, [POS]
 
 loop:  ld r1, [TICK] | st r1, [T]
 wait:  ld r2, [TICK] | ld r1, [T] | sub r2, r2, r1 | li r1, 6 | blt r2, r1, wait
-       ld r1, [KEY] | beq r1, r0, go
+       ld r1, [KEY] | beq r1, r0, go | st r0, [KEY]   ; take the key, make room for the next
        sub r1, r1, 1 | ld r2, [DIR]
        xor r3, r1, r2 | li r4, 2 | beq r3, r4, go   ; no U-turns
        st r1, [DIR]
@@ -270,8 +270,10 @@ right: add r3, r3, 1 | jmp moved
 down:  add r4, r4, 1
 moved: and r3, r3, 15 | and r4, r4, 15 | shl r4, r4, 4
        or r1, r3, r4 | st r1, [POS]
-       ld r3, [r1+GRID] | li r4, 1 | beq r3, r4, dead
-       st r3, [ATE] | st r4, [r1+GRID]
+       ld r3, [r1+GRID] | li r4, 1 | bne r3, r4, free
+       ld r5, [TAIL] | ld r5, [r5+BODY] | bne r5, r1, dead   ; the tail is just leaving this cell
+       li r3, 0
+free:  st r3, [ATE] | st r4, [r1+GRID]
        ld r5, [HEAD] | add r5, r5, 1 | and r5, r5, 255 | st r5, [HEAD]
        st r1, [r5+BODY]
        and r2, r5, 31 | shl r2, r2, 11 | or r2, r2, 0x07E0   ; colour cycles
@@ -280,6 +282,7 @@ moved: and r3, r3, 15 | and r4, r4, 15 | shl r4, r4, 4
        st r0, [SND]
        ld r5, [TAIL] | ld r1, [r5+BODY]
        add r5, r5, 1 | and r5, r5, 255 | st r5, [TAIL]
+       ld r2, [POS] | beq r1, r2, loop
        st r0, [r1+GRID] | li r2, BG | call plot
        jmp loop
 eat:   ld r1, [SCORE] | add r1, r1, 1 | st r1, [SCORE]
@@ -377,7 +380,8 @@ for (const k in programs) programs[k] = programs[k].replace(/HEAT-32/g, 'HEAT+0x
 const KEY = 0xFFF0, TICK = 0xFFF2, SND = 0xFFF3, FB = 0x8000;
 function createEngine(out) {
   const m = new Machine(), w = new Machine(), prev = new Uint8Array(nid);
-  let hz = 0, paused = false, auto = true, cur = '', acc = 0, last = 0, step = 0, stepped = false, rate = 0, rc = 0, rt = 0, lines = [];
+  let hz = 0, paused = false, auto = true, snake = false, queue = [], keyAt = 0, acc = 0, last = 0, step = 0, stepped = false, rate = 0, rc = 0, rt = 0, lines = [];
+  const restart = () => { m.reset(); queue = []; stepped = false; };
   const one = () => { prev.set(m.n); m.run(1); step++; stepped = true; };
 
   // Snake autopilot: nearest food, but never into a pocket it cannot get out of.
@@ -422,24 +426,27 @@ function createEngine(out) {
   return {
     handle(o) {
       switch (o.t) {
-        case 'load': try { const p = assemble(o.src); m.load(p); lines = p.lines; cur = o.name; stepped = false; out({ t: 'loaded', name: cur, count: p.words.length, lines }); } catch (e) { out({ t: 'err', msg: e.message }); } break;
+        case 'load': try { const p = assemble(o.src); m.load(p); lines = p.lines; queue = []; stepped = false;
+          snake = /DIR = 18 \| POS = 19 \| FOOD = 21/.test(o.src) && /GRID = 0x200/.test(o.src); // edited copies of Snake keep their autopilot
+          out({ t: 'loaded', name: o.name, count: p.words.length, lines, snake }); } catch (e) { out({ t: 'err', msg: e.message }); } break;
         case 'hz': hz = o.hz; acc = 0; stepped = false; if (hz && hz < 20 && !paused) one(); break;
         case 'pause': paused = o.on; acc = 0; if (paused) one(); else stepped = false; break;
         case 'step': one(); break;
-        case 'key': auto = false; m.ram[KEY] = o.k; break;
+        case 'key': if (snake && auto) { auto = false; m.ram[KEY] = 0; } if (queue[queue.length - 1] !== o.k) queue.push(o.k); if (queue.length > 3) queue.shift(); break;
         case 'auto': auto = o.on; break;
-        case 'fry': m.fry(o.id, o.v); out({ t: 'fried', id: o.id, v: o.v }); break;
+        case 'fry': m.fry(o.id, o.v); if (o.v === null && !m.fried.size) restart(); out({ t: 'fried', id: o.id, v: o.v }); break;
         case 'fryRandom': fryRandom(); break;
-        case 'repair': m.repair(); out({ t: 'repaired' }); break;
-        case 'reset': m.reset(); stepped = false; break;
-        case 'warm': for (let i = 0; i < 40; i++) { m.ram[TICK] += 7; if (auto && cur === 'snake') bot(); m.run(700); } break;
-        case 'frame': out({ t: 'snap', n: m.n.slice(), p: stepped ? prev.slice() : null, fb: m.ram.slice(FB, FB + 4096), step, pc: m.pc, w: m.rom[m.pc], line: lines[m.pc] || 0, rate, cycles: m.cycles, score: m.ram[22], snd: m.ram[SND] }); break;
+        case 'repair': m.repair(); restart(); out({ t: 'repaired' }); break; // broken gates leave junk in memory, so start clean
+        case 'reset': restart(); break;
+        case 'warm': for (let i = 0; i < 40; i++) { m.ram[TICK] += 7; if (auto && snake) bot(); m.run(700); } break;
+        case 'frame': out({ t: 'snap', n: m.n.slice(), p: stepped ? prev.slice() : null, fb: m.ram.slice(FB, FB + 4096), step, pc: m.pc, w: m.rom[m.pc], line: lines[m.pc] || 0, rate, cycles: m.cycles, score: snake ? m.ram[22] : -1, dir: snake ? m.ram[18] : -1, snd: m.ram[SND] }); break;
       }
     },
     run(now, budget) {
       const dt = Math.min(.1, (now - last) / 1000); last = now;
       m.ram[TICK] = now * .06 & 65535;
-      if (auto && cur === 'snake') bot();
+      if (auto && snake) bot();
+      else if (queue.length && (!m.ram[KEY] || now - keyAt > (snake ? 900 : 130))) { m.ram[KEY] = queue.shift(); keyAt = now; }
       const c0 = m.cycles;
       if (!paused) {
         if (!hz) { stepped = false; do m.run(120); while (performance.now() - now < budget); }

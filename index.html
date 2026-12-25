@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2"></head><body>
+<link rel="stylesheet" href="style.css?v=3"></head><body>
 <h1>Nand machine</h1>
 <canvas id="gl" role="img" aria-label="A purple circuit board in 3D with a raised-pixel screen, an open chip, arrow keys and a red button. Drag to turn it."></canvas>
 <div id="two" hidden><canvas id="flat" width="64" height="64" role="img" aria-label="The computer's 64 by 64 pixel screen"></canvas><div id="pad"><div id="keys"></div></div><p id="why"></p></div>
@@ -21,18 +21,18 @@
 <section id="ui" data-mode="play" aria-label="Controls">
 <div id="say"><div><span id="s1">Powering up</span><span id="s2">Loading the 3D board.</span></div>
 <button id="act" hidden></button>
-<button id="snd" class="ic" data-in="play" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg></button>
-<button id="rst" class="ic" data-in="play" aria-label="Restart the program"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500M19.500 3.500v4.200h-4.200"/></svg></button></div>
+<button id="snd" class="ic" data-i="quiet loud" data-in="play" aria-pressed="false" aria-label="Sound"></button>
+<button id="rst" class="ic" data-i="again" data-in="play" aria-label="Restart the program"></button></div>
 <div id="progs" class="row" data-in="play code"></div>
-<div id="clock" class="row" data-in="chip"><button id="pp" aria-pressed="false">Pause</button><button id="st" hidden>Step</button><label>Clock<output id="hzOut" for="hz">Full speed</output><input type="range" id="hz" min="0" max="3" step="1" value="3"></label></div>
-<div id="break" class="row" data-in="chip"><button id="fry" class="red">Fry a gate</button><button id="rep">Repair all</button></div>
-<div id="gate" class="row" data-in="chip" hidden><button id="on" class="red">Jam it on</button><button id="off" class="red">Jam it off</button><button id="fix">Repair</button></div>
+<div id="clock" class="row" data-in="chip"><button id="pp" aria-pressed="false"></button><button id="st" hidden data-i="step">Step</button><label>Clock<output id="hzOut" for="hz">Full speed</output><input type="range" id="hz" min="0" max="3" step="1" value="3"></label></div>
+<div id="break" class="row" data-in="chip"><button id="fry" class="red" data-i="bolt">Fry a gate</button><button id="rep" data-i="heal">Repair all</button></div>
+<div id="gate" class="row" data-in="chip" hidden><button id="on" class="red">Jam on</button><button id="off" class="red">Jam off</button><button id="fix">Repair</button></div>
 <div id="code" data-in="code"><div id="ed"><i id="bar"></i><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Assembly code"></textarea></div>
 <p id="err" role="status"></p>
-<div class="row"><button id="asm" class="go">Run it</button><button id="undo">Undo edits</button><button id="how" aria-expanded="false">Instructions</button></div>
+<div class="row"><button id="asm" class="go" data-i="run">Run it</button><button id="undo">Undo edits</button><button id="how" aria-expanded="false">Instructions</button></div>
 <dl id="ref" hidden></dl></div>
-<nav id="tabs" class="row" aria-label="View"><button data-m="play">Play</button><button data-m="chip">Chip</button><button data-m="code">Code</button></nav>
+<nav id="tabs" class="row" aria-label="View"><button data-m="play" data-i="pad">Play</button><button data-m="chip" data-i="chip">Chip</button><button data-m="code" data-i="code">Code</button></nav>
 </section>
-<script src="cpu.js"></script>
+<script src="cpu.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="script.js?v=2"></script></body></html>
+<script src="script.js?v=3"></script></body></html>

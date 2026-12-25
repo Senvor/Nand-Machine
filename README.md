@@ -80,7 +80,7 @@ Put several instructions on one line with `|`, and start a comment with `;`.
 | Address | What is there |
 | --- | --- |
 | `0x8000` to `0x8FFF` | The 64 by 64 screen, one RGB565 word per pixel |
-| `0xFFF0` | Last key: 1 up, 2 right, 3 down, 4 left |
+| `0xFFF0` | Last key: 1 up, 2 right, 3 down, 4 left. Write 0 to take the next one |
 | `0xFFF1` | A new random number on every read |
 | `0xFFF2` | Timer, 60 ticks a second |
 | `0xFFF3` | Speaker pitch in hertz, 0 for silence |
