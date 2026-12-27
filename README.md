@@ -168,10 +168,6 @@ Nand-Machine/
 - Writing programs like Snake, fractals, fire and Life for my own CPU
 - Keeping thousands of gates running smoothly in Three.js
 
-## AI Usage
-
-<!-- TODO: one or two lines on how you used AI here -->
-
 ## License
 
 This project is licensed under the [MIT License](LICENSE). You're free to use, modify, and share it, as long as the original copyright notice is kept.
