@@ -6,7 +6,7 @@
 
 <img src="images/icon.svg" alt="Nand Machine logo" width="96" />
 
-A 16-bit computer simulated from 3,621 NAND gates and 124 flip-flops, shown as a 3D dev board in your browser. It plays Snake, draws fractals, burns fire and runs Conway's Life.
+What happens when you build a whole computer out of one tiny gate? It plays Snake, it turns out.
 
 **[Website](https://nandmachine.senvor.dev/)**
 
@@ -18,7 +18,9 @@ A 16-bit computer simulated from 3,621 NAND gates and 124 flip-flops, shown as a
 
 ## What is it?
 
-Nand Machine is a 16-bit computer where every bit of logic is built from NAND gates: 3,621 of them, plus 124 flip-flops. It sits on a 3D dev board in your browser that you can spin, zoom into until single gates fill the screen, slow down, and break. It comes with four programs: Snake, fractals, fire and Conway's Life.
+Nand Machine is a 16-bit computer where every bit of logic is built from NAND gates: 3,621 of them, plus 124 flip-flops. It runs in your browser on a 3D Dev Board.
+
+You can spin the board, zoom in until single gates fill the screen, slow it down, and even break it. It comes with four programs: Snake, fractals, fire and Conway's Life. You can also write your own Programs and run them on the Chip.
 
 ## Why I Built It
 
@@ -28,25 +30,25 @@ I didn't want it to be just a diagram either. I wanted something you can see and
 
 ## Features
 
-- **Play:** pick a program with the four glowing keys, then steer with the joystick, by swiping the screen, or with your arrow keys. Auto hands the snake back to the autopilot.
-- **Fry:** the red button breaks a random gate, choosing one that changes what the program does when it can find one. Repair puts it right.
-- **Chip:** pinch or scroll to dive in, drag to turn, and tap a gate to see its inputs and output or to jam it.
-- **Slow motion:** pull the clock down, or pause and step, to watch signals travel through the gates one instruction at a time.
-- **Code:** edit any program, or write your own, and run it on the chip.
+- **Play**: pick a program with the four glowing keys, then steer it. Auto hands the snake back to the autopilot.
+- **Fry**: the red button breaks a random gate, and it picks one that changes what the program does when it can find one. Repair puts it right.
+- **Chip**: dive into the chip and tap a gate to see its inputs and output, or to jam it.
+- **Slow motion**: pull the clock down, or pause and step, to watch signals travel through the gates one instruction at a time.
+- **Code**: edit any program, or write your own, and run it on the chip.
 
-## Getting Started
+## Controls
 
-Serve the folder, then open http://localhost:8000:
-
-```sh
-python3 -m http.server
-```
-
-There is nothing to build. Opening `index.html` straight from disk works too, but it runs slower because browsers block the background worker there. The page loads three.js and one font from a CDN, so it needs an internet connection.
+- **Four glowing keys** - pick a program
+- **Joystick, swipe, arrow keys or WASD** - steer
+- **Red button** - fry a random gate, **Repair** fixes it
+- **Pinch or scroll** - zoom into the chip
+- **Drag** - turn the board
+- **Tap a gate** - see its inputs and output, or jam it
+- **Esc** - back to Play
 
 ## How it works
 
-Every piece of logic in `cpu.js` is made by one function, `nand(a, b)`. The adder, shifter, multiplier, registers and decoder are built up from it, then sorted by depth and evaluated once per instruction. A signal passes through up to 132 gates in a row.
+Every piece of logic in `cpu.js` is made by one function, `nand(a, b)`. The adder, shifter, multiplier, registers and decoder are built up from it, then sorted by depth and worked out once per instruction. A signal passes through up to 132 gates in a row.
 
 Two parts are not made of gates. Program memory and RAM are ordinary arrays, and each flip-flop is simulated as one unit.
 
@@ -102,12 +104,48 @@ loop:  mul r2, r1, r1
        jmp loop
 ```
 
+## Getting Started
+
+### Dependencies
+
+- A modern browser with WebGL 2 (Chrome, Firefox, Edge or Safari)
+- An internet connection, because the page loads [three.js](https://threejs.org/) (0.149.0) and one font from a CDN
+- Optional: Python, or any other local server
+
+### Installing
+
+```
+git clone https://github.com/Senvor/Nand-Machine.git
+cd Nand-Machine
+```
+
+There's nothing to build and no packages.
+
+### Running it
+
+- The quickest way is the live site at https://nandmachine.senvor.dev/
+- To run it locally, serve the folder:
+
+```sh
+python3 -m http.server
+```
+
+Then open http://localhost:8000
+
+Opening `index.html` straight from disk works too, but it runs slower because browsers block the background worker there.
+
+## Help
+
+- Seeing a flat version instead of the 3D board? Your browser has WebGL 2 turned off, or three.js didn't load. Reload, or try another browser.
+- Slow when opened from disk? Serve the folder with the command above so the worker can run.
+- Program acting weird? You (or the red button) probably fried a gate. Press **Repair**.
+
 ## Tech Stack
 
-- **three.js** for the 3D board and chip
-- **Plain JavaScript** for the gates, the assembler and the engine, in a **web worker**
-- **HTML and CSS**, no framework and no build step
-- Hosted on **GitHub Pages**
+- **three.js** - the 3D board and chip
+- **JavaScript** - the gates, the assembler and the engine, running in a **web worker**
+- **HTML + CSS** - the page, no framework and no build step
+- **GitHub Pages** - hosting
 
 ## Project Structure
 
@@ -118,7 +156,8 @@ Nand-Machine/
 ├── script.js       # The 3D scene and the controls
 ├── cpu.js          # The gates, the assembler, the four programs and the engine
 ├── images/         # Logo, link preview and README picture
-└── CNAME           # Custom domain (nandmachine.senvor.dev)
+├── CNAME           # Custom domain (nandmachine.senvor.dev)
+└── LICENSE
 ```
 
 ## What I Learned
@@ -129,6 +168,10 @@ Nand-Machine/
 - Writing programs like Snake, fractals, fire and Life for my own CPU
 - Keeping thousands of gates running smoothly in Three.js
 
+## AI Usage
+
+<!-- TODO: one or two lines on how you used AI here -->
+
 ## License
 
-[MIT](LICENSE)
+This project is licensed under the [MIT License](LICENSE). You're free to use, modify, and share it, as long as the original copyright notice is kept.
