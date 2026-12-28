@@ -69,7 +69,7 @@ The computer runs in a web worker, so the 3D view stays smooth while it works.
 
 ## Instructions
 
-There are seven 16-bit registers, `r1` to `r7`. `r0` is always zero. The last value in a maths instruction can be a register or a number.
+There are seven 16-bit registers, `r1` to `r7`. `r0` is always zero, and `call` and `ret` use `r7` for the return address. The last value in a maths instruction can be a register or a number.
 
 | Instruction | What it does |
 | --- | --- |
