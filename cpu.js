@@ -5,7 +5,6 @@ const gates = [];            // {a,b,mod}
 const dffs = [];             // {q,d,mod,name}
 let nid = 2;                 // net 0 = constant 0, net 1 = constant 1
 let mod = 'decode', tag = '';
-const names = {};
 const IN = nid; nid += 32;   // instruction word from ROM
 const RD = nid; nid += 16;   // data word from RAM
 const FIRST_Q = nid;
@@ -186,7 +185,6 @@ class Machine {
       this.cycles++;
     }
   }
-  reg(r) { if (!r) return 0; let v = 0; for (let i = 0; i < 16; i++) v |= this.n[FIRST_Q + 12 + (r - 1) * 16 + i] << i; return v; }
 }
 
 // ---- assembler

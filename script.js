@@ -477,5 +477,5 @@ const start=async d=>{
   try{await Promise.race([document.fonts.load('700 60px Dosis'),new Promise(r=>setTimeout(r,1400))])}catch(e){}
   try{if(!T)throw new Error('three.js did not load');V3=build3d()}catch(e){console.error(e);V3=null;V2=build2d(!T?'Flat version: the 3D did not load. Try reloading.':document.createElement('canvas').getContext('webgl2')?'Flat version: the 3D board did not start.':'Flat version: your browser has no WebGL 2.')}
   setMode(V2&&d?.mode==='chip'?'play':d?.mode||'play',true);if(d?.mode)V3?.go(V3.views[mode]);requestAnimationFrame(tick)};
-const hot=self.claude?.hot;hot?.snapshot?.(()=>({cur,src:$('src').value,mode}));hot?.ready?hot.ready(start):start(hot?.data);
+start();
 }
